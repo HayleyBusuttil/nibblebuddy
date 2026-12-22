@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Calendar | NibbleBuddy{% endblock %}
+
+{% block content %}
+<div class="head">
+  <h1>Calendar</h1>
+  <p>Vet visits, grooming and deliveries in one place.</p>
+</div>
+<div class="cal">
+  <div class="card"><div id="calendar"></div></div>
+  <section class="card">
+    <h2>Upcoming appointments</h2>
+    <ul id="eventList" class="events"></ul>
+    <button id="addEventBtn" class="btn" type="button">Add appointment</button>
+  </section>
+</div>
+
+<dialog id="eventModal" aria-labelledby="modalTitle">
+  <form id="eventForm" novalidate>
+    <h2 id="modalTitle">Add appointment</h2>
+    <label for="eventTitle">Title</label>
+    <input type="text" id="eventTitle" maxlength="60" placeholder="Milo: check-up" autocomplete="off">
+    <label for="eventStart">Starts</label>
+    <input type="datetime-local" id="eventStart">
+    <label for="eventEnd">Ends</label>
+    <input type="datetime-local" id="eventEnd">
+    <p id="eventError" class="error" role="alert"></p>
+    <div class="row">
+      <button class="btn" type="submit">Save</button>
+      <button class="btn plain" type="button" id="closeModalBtn">Cancel</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/fullcalendar.min.js') }}"></script>
+<script src="{{ url_for('static', filename='calendar.js') }}"></script>
+{% endblock %}

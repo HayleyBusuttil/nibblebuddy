@@ -1,0 +1,6 @@
+# Only needed with NB_MODE=live
+-r requirements.txt
+firebase-admin
+google-api-python-client
+google-auth
+cryptography

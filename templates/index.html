@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}NibbleBuddy, the smart cat feeder{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="intro">
+    <span class="pill">Smart cat care, IoT powered</span>
+    <h1>Nibble Buddy</h1>
+    <p>Automated feeding, freshness tracking and intelligent cat recognition, all working together to keep your cat healthy and happy.</p>
+    <div class="row">
+      <a class="btn" href="{{ url_for('feeder_view') }}">View sensor data</a>
+      <a class="btn plain" href="{{ url_for('insights_page') }}">View cat insights</a>
+    </div>
+    <dl class="live">
+      <div><dt>In the bowl</dt><dd id="nowFood">...</dd></div>
+      <div><dt>Humidity</dt><dd id="nowAir">...</dd></div>
+      <div><dt>Last visit</dt><dd id="nowVisit">...</dd></div>
+    </dl>
+  </div>
+  <div class="card fact">
+    <div class="fact-head">
+      <img src="{{ url_for('static', filename='icons/cat.png') }}" alt="" width="44" height="44">
+      <h2>Today's cat fact</h2>
+    </div>
+    <p id="fact" aria-live="polite">{{ facts[0] }}</p>
+    <button class="btn plain" type="button" id="factBtn">Another fact</button>
+  </div>
+</section>
+
+<section class="tiles">
+  {% for icon, name, text in [
+    ('food', 'Accurate portion control', "Precise portions based on your pet's needs."),
+    ('freshness', 'Freshness monitoring', 'Sensors track humidity to ensure food stays fresh.'),
+    ('feed', 'Live feed', 'Capture real-time images of your pet.'),
+    ('health', 'Health insights', 'Insights based on breed and behaviour.')] %}
+  <div class="card tile" style="--n:{{ loop.index }}">
+    <img src="{{ url_for('static', filename='icons/' ~ icon ~ '.png') }}" alt="" width="64" height="64">
+    <h3>{{ name }}</h3>
+    <p>{{ text }}</p>
+  </div>
+  {% endfor %}
+</section>
+
+<section class="how">
+  <h2>How it works</h2>
+  <ol>
+    {% for icon, name, text in [
+      ('⚖️', 'Smart sensing', 'Weight and humidity sensors track food level and freshness.'),
+      ('🥣', 'Auto portioning', 'Food is dispensed only when the bowl is empty and the food is safe.'),
+      ('📷', 'Motion-triggered camera', 'Captures your cat whenever they approach the feeder.'),
+      ('🤖', 'AI recognition', 'Identifies your cat and logs their feeding history.')] %}
+    <li><span class="step" aria-hidden="true">{{ icon }}</span><div><h3>{{ name }}</h3><p>{{ text }}</p></div></li>
+    {% endfor %}
+  </ol>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const facts = {{ facts | tojson }};
+  let at = Math.floor(Math.random() * facts.length);
+  const showFact = () => {
+    setText('fact', facts[at]);
+    if (!reduced) byId('fact').animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 350, easing: 'ease-out' });
+  };
+  showFact();
+  byId('factBtn').onclick = () => { at = (at + 1) % facts.length; showFact(); };
+
+  async function refresh() {
+    try {
+      const now = await getJson('/feeder/data');
+      if (!now) return;
+      setText('nowFood', `${Math.round(now.food_weight ?? 0)} g`);
+      setText('nowAir', `${Math.round(now.humidity ?? 0)}%`);
+    } catch (e) { console.error(e); }
+  }
+  refresh();
+  setInterval(refresh, 5000);
+  getJson('/insights/data').then((v) => setText('nowVisit', v[0] ? `${v[0].cat_name}, ${timeAgo(v[0].at)}` : 'None yet')).catch(console.error);
+</script>
+{% endblock %}

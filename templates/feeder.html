@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Feeder status | NibbleBuddy{% endblock %}
+
+{% block content %}
+<div class="head">
+  <h1>Feeder status</h1>
+  <p>Monitor your live data and camera feed here.</p>
+</div>
+
+<div class="deck">
+  <figure class="cam">
+    {% if live %}
+    <img class="stream" src="{{ pi_url }}/video_feed" alt="Live camera at the feeder">
+    <figcaption>Live camera</figcaption>
+    {% else %}
+    <div id="frames"></div>
+    <figcaption id="caption">Loading the latest captures</figcaption>
+    <div class="dots" id="dots"></div>
+    {% endif %}
+  </figure>
+
+  <section class="card bowl" aria-label="Bowl">
+    <h2>Bowl</h2>
+    <div class="gauge">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle id="ringFill" cx="60" cy="60" r="52" pathLength="1"/></svg>
+      <p><b><span id="weight">0</span> g</b><span id="bowlState"></span></p>
+    </div>
+    {% if not live %}
+    <button class="btn" type="button" id="dispense">Dispense 5 g</button>
+    <button class="btn plain" type="button" id="damp">Simulate damp air</button>
+    <p class="note">Above 70% humidity, dispensing is blocked. Try it.</p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="card status" id="statusCard">
+  <div>
+    <p>System status</p>
+    <h2 id="statusHeadline">Reading the sensors</h2>
+    <p id="statusTip" aria-live="polite"></p>
+  </div>
+  <dl>
+    <div><dt>Last updated</dt><dd id="updated">...</dd></div>
+    <div><dt>Servo</dt><dd id="servo">...</dd></div>
+    <div><dt>Temperature</dt><dd id="temp">...</dd></div>
+    <div><dt>Humidity</dt><dd id="hum">...</dd></div>
+  </dl>
+</section>
+
+<div class="charts">
+  <section class="card"><h2>Food weight trend</h2><p>Grams over the last 24 hours{% if not live %}, simulated{% endif %}</p><div class="plot"><canvas id="weightChart" role="img" aria-label="Line chart of food weight over the last 24 hours"></canvas></div></section>
+  <section class="card"><h2>Humidity trend</h2><p>Percent over the last 24 hours{% if not live %}, simulated{% endif %}</p><div class="plot"><canvas id="humidityChart" role="img" aria-label="Line chart of humidity over the last 24 hours, with the 70 percent limit"></canvas></div></section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>window.PHOTO_BASE = {{ url_for('static', filename='detected_images/') | tojson }};</script>
+<script src="{{ url_for('static', filename='vendor/chart.min.js') }}"></script>
+<script src="{{ url_for('static', filename='feeder.js') }}"></script>
+{% endblock %}

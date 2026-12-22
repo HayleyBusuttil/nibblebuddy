@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}NibbleBuddy{% endblock %}</title>
+  <meta name="description" content="NibbleBuddy is a smart cat feeder that recognises each cat, keeps food fresh and logs every visit.">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='icons/cat.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='dist/output.css') }}">
+</head>
+<body>
+  <header class="nav">
+    <a href="{{ url_for('home') }}" class="logo"><span aria-hidden="true">🐾</span> NibbleBuddy</a>
+    <nav aria-label="Main">
+      {% for link, name in [('home', 'Home'), ('feeder_view', 'Feeder'), ('calendar_view', 'Calendar'), ('insights_page', 'Insights')] %}
+      <a href="{{ url_for(link) }}" {% if request.endpoint == link %}aria-current="page"{% endif %}>{{ name }}</a>
+      {% endfor %}
+    </nav>
+  </header>
+
+  <main>{% block content %}{% endblock %}</main>
+
+  <footer>NibbleBuddy, smart cat care system{% if not live %}. This demo runs on simulated sensor data.{% endif %}</footer>
+
+  <div id="toast" role="status"></div>
+  <script src="{{ url_for('static', filename='common.js') }}"></script>
+  {% if static_site %}<script src="{{ url_for('static', filename='demo.js') }}"></script>{% endif %}
+  {% block scripts %}{% endblock %}
+</body>
+</html>

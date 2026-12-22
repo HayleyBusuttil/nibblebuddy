@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Cat insights | NibbleBuddy{% endblock %}
+
+{% block content %}
+<div class="head">
+  <h1>Cat insights</h1>
+  <p>Personalised breed info, behaviour and care from your detections.</p>
+</div>
+
+<section class="card status">
+  <div>
+    <p>Summary</p>
+    <h2 id="summaryHeadline">Loading visits</h2>
+    <p id="summarySub"></p>
+  </div>
+  <dl>
+    <div><dt>Visits</dt><dd id="sumVisits">...</dd></div>
+    <div><dt>Most seen</dt><dd id="sumTopCat">...</dd></div>
+    <div><dt>Common behaviour</dt><dd id="sumTopBehaviour">...</dd></div>
+    <div><dt>Last activity</dt><dd id="sumLastSeen">...</dd></div>
+  </dl>
+</section>
+
+<div id="cats" class="cats"></div>
+
+<div class="split">
+  <section class="card">
+    <h2>Food eaten</h2>
+    <p>Estimated grams per cat, from the drop in bowl weight during visits{% if not live %} over the last 48 hours (simulated){% endif %}.</p>
+    <div id="bars"></div>
+  </section>
+  <section class="card">
+    <h2>Recent visits</h2>
+    <ol id="log" class="log"></ol>
+    <button class="btn plain" type="button" id="more" hidden>Show earlier visits</button>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>window.PHOTO_BASE = {{ (pi_url ~ '/detected/' if live else url_for('static', filename='detected_images/')) | tojson }};</script>
+<script src="{{ url_for('static', filename='insights.js') }}"></script>
+{% endblock %}

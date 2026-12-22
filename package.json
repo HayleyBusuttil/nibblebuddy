@@ -1,0 +1,20 @@
+{
+  "name": "nibblebuddy",
+  "version": "1.0.0",
+  "description": "Smart cat feeder dashboard",
+  "scripts": {
+    "build:css": "tailwindcss -i static/tw.css -o static/dist/output.css --minify"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@fontsource/poppins": "^5.3.1",
+    "@tailwindcss/cli": "^4.1.17",
+    "autoprefixer": "^10.4.22",
+    "chart.js": "^4.6.3",
+    "fullcalendar": "^6.1.22",
+    "postcss": "^8.5.6"
+  }
+}
